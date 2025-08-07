@@ -1,0 +1,2 @@
+class BatCard < ApplicationRecord
+end
