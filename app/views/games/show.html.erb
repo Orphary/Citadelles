@@ -1,5 +1,45 @@
-<% if @game.players.all?(&:character) %>
-  <%= button_to "Lancer le tour de jeu", start_turn_game_path(@game), method: :patch %>
-<% else %>
+<h1>Partie n°<%= @game.id %></h1>
+
+<%# --- Gérer la phase de sélection des personnages --- %>
+<% if @game.phase == 'character_selection' %>
+  <h2>Sélection des personnages</h2>
   <p>En attente que tous les joueurs aient choisi leur personnage...</p>
+  <% if @game.players.all?(&:character) %>
+    <%= button_to "Lancer le tour de jeu", start_turn_game_path(@game), method: :patch %>
+  <% end %>
+
+<%# --- Gérer la phase de jeu --- %>
+<% elsif @game.phase == 'play_turn' %>
+  <% if @current_player %>
+    <h1>C'est le tour de <%= @current_player.name %> (<%= @current_character.name %>)</h1>
+
+    <h3>Actions disponibles :</h3>
+    <ul>
+      <li><%= button_to "Prendre 2 pièces d'or", "#", method: :patch %></li>
+      <li><%= button_to "Piocher 2 cartes de bâtiment", "#", method: :patch %></li>
+    </ul>
+  <% elsif @current_character %>
+    <p>Le personnage <%= @current_character.name %> n'a pas été choisi. On passe au suivant.</p>
+  <% else %>
+    <p>Le tour est terminé. Recommencez la sélection des personnages.</p>
+  <% end %>
+
+<%# --- Gérer les autres cas --- %>
+<% else %>
+  <p>Cette partie est dans une phase inconnue.</p>
 <% end %>
+
+<hr>
+
+<h2>État de la partie</h2>
+<h3>Joueurs :</h3>
+<ul>
+  <% @game.players.each do |player| %>
+    <li>
+      <%= player.name %> - <%= player.gold %> pièces d'or
+      <% if player.character %>
+        (Personnage : <%= player.character.name %>)
+      <% end %>
+    </li>
+  <% end %>
+</ul>
