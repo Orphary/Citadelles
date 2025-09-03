@@ -13,7 +13,8 @@ Rails.application.routes.draw do
   # root "posts#index"
   resources :games, only: [:index, :show, :new, :create] do
     member do
-      patch :pick_character
+      get :select_character_phase
+      patch :select_character
     end
   end
   root "games#index"
