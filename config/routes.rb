@@ -11,6 +11,10 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
-  resources :games, only: [:index, :show, :new, :create]
+  resources :games, only: [:index, :show, :new, :create] do
+    member do
+      patch :pick_character
+    end
+  end
   root "games#index"
 end

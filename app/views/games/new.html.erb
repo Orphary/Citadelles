@@ -1,2 +1,7 @@
-<h1>Games#new</h1>
-<p>Find me in app/views/games/new.html.erb</p>
+<h1>Partie #<%= @game.id %></h1>
+<h2>Joueurs :</h2>
+<ul>
+  <% @game.players.each do |player| %>
+    <li><%= player.name %> - <%= player.gold %> pièces d'or</li>
+  <% end %>
+</ul>
