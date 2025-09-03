@@ -16,6 +16,9 @@ Rails.application.routes.draw do
       get :select_character_phase
       patch :select_character
       patch :start_turn
+      patch :take_gold
+      patch :draw_cards
+      patch :end_turn
     end
   end
   root "games#index"

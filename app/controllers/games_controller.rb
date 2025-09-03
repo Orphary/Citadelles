@@ -2,12 +2,17 @@ class GamesController < ApplicationController
   def index
   end
 
+# app/controllers/games_controller.rb
+
   def show
     @game = Game.find(params[:id])
+
     if @game.phase == 'play_turn'
-    @current_character = Character.find_by(order: @game.current_character_order)
-    @current_player = @game.players.find_by(character: @current_character)
-  end
+      @current_character = Character.find_by(order: @game.current_character_order)
+      if @current_character
+        @current_player = @game.players.find_by(character: @current_character)
+      end
+    end
   end
 
   def new
@@ -54,4 +59,40 @@ class GamesController < ApplicationController
     redirect_to game_path(@game), notice: "Le tour commence ! L'Assassin est appelé."
   end
 
+  # app/controllers/games_controller.rb
+
+  def take_gold
+    @game = Game.find(params[:id])
+    @current_player = @game.players.find_by(character: Character.find_by(order: @game.current_character_order))
+
+    @current_player.update(gold: @current_player.gold + 2)
+
+    redirect_to game_path(@game), notice: "Vous avez pris 2 pièces d'or."
+  end
+
+  def draw_cards
+    @game = Game.find(params[:id])
+    @current_player = @game.players.find_by(character: Character.find_by(order: @game.current_character_order))
+
+    # Pour l'instant, on ne pioche rien, mais on prépare la logique
+    # Vous devrez créer un deck de cartes plus tard
+
+    redirect_to game_path(@game), notice: "Vous avez pioché des cartes."
+  end
+  # app/controllers/games_controller.rb
+
+  def end_turn
+    @game = Game.find(params[:id])
+    next_order = @game.current_character_order + 1
+
+    if next_order > 8
+      # Fin de la manche
+      @game.update(phase: 'character_selection', current_character_order: nil)
+      redirect_to game_path(@game), notice: "La manche est terminée. Nouvelle sélection de personnages !"
+    else
+      # On passe au personnage suivant
+      @game.update(current_character_order: next_order)
+      redirect_to game_path(@game), notice: "C'est au tour du personnage suivant."
+    end
+  end
 end
