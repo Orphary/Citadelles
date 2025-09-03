@@ -1,0 +1,12 @@
+<h1>Partie n°<%= @game.id %></h1>
+<h2>C'est au tour de <%= @current_player.name %> de choisir un personnage.</h2>
+
+<h3>Personnages disponibles :</h3>
+<ul>
+  <% @available_characters.each do |character| %>
+    <li>
+      <%= character.name %> (Ordre : <%= character.order %>)
+      <%= button_to "Choisir", select_character_game_path(@game), params: { character_id: character.id }, method: :patch %>
+    </li>
+  <% end %>
+</ul>

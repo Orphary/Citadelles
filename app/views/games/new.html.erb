@@ -1,7 +1,7 @@
-<h1>Partie #<%= @game.id %></h1>
-<h2>Joueurs :</h2>
-<ul>
-  <% @game.players.each do |player| %>
-    <li><%= player.name %> - <%= player.gold %> pièces d'or</li>
-  <% end %>
-</ul>
+<h1>Créer une nouvelle partie de Citadelles</h1>
+
+<%= form_with(model: @game, url: games_path) do |form| %>
+  <div class="field">
+    <%= form.submit "Démarrer la partie", class: "btn btn-primary" %>
+  </div>
+<% end %>

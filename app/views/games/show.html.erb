@@ -1,2 +1,5 @@
-<h1>Games#show</h1>
-<p>Find me in app/views/games/show.html.erb</p>
+<% if @game.players.all?(&:character) %>
+  <%= button_to "Lancer le tour de jeu", start_turn_game_path(@game), method: :patch %>
+<% else %>
+  <p>En attente que tous les joueurs aient choisi leur personnage...</p>
+<% end %>

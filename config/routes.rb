@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     member do
       get :select_character_phase
       patch :select_character
+      patch :start_turn
     end
   end
   root "games#index"
