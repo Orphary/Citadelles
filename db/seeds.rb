@@ -7,6 +7,14 @@
 #   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
 #     MovieGenre.find_or_create_by!(name: genre_name)
 #   end
+
+#Nettoyage de la base de données
+puts "Cleaning Database..."
+Character.destroy_all
+puts "Database cleaned"
+
+
+#Création des 8 personnages de base
 Character.create(name: 'Assassin', order: 1)
 Character.create(name: 'Voleur', order: 2)
 Character.create(name: 'Magicien', order: 3)
@@ -15,3 +23,5 @@ Character.create(name: 'Evêque', order: 5)
 Character.create(name: 'Marchand', order: 6)
 Character.create(name: 'Architecte', order: 7)
 Character.create(name: 'Condottière', order: 8)
+
+puts "Les 8 personnages de base ont été créés."
