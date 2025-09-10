@@ -22,21 +22,37 @@ class GamesController < ApplicationController
   # app/controllers/games_controller.rb
 
   def create
+    # Récupère le nombre de joueurs depuis les paramètres du formulaire
+    player_count = params[:game][:player_count].to_i
+
+    # Validation du nombre de joueurs
+    if player_count < 2 || player_count > 8
+      @game = Game.new
+      flash.now[:alert] = "Le nombre de joueurs doit être entre 2 et 8."
+      render :new and return
+    end
+
+    # Mélange les cartes pour créer le deck
     deck = BatCard.pluck(:id).shuffle
     @game = Game.new(
       phase: 'character_selection',
       current_character_order: nil,
-      deck: deck)
+      deck: deck
+    )
 
-    @game.players.create(name: "Joueur 1", gold: 2)
-    @game.players.create(name: "Joueur 2", gold: 2)
+    # Utilise une boucle pour créer le nombre de joueurs requis
+    players_created = []
+    player_count.times do |i|
+      player = @game.players.build(name: "Joueur #{i + 1}", gold: 2)
+      players_created << player
+    end
 
     if @game.save
       # Piocher les cartes de départ pour chaque joueur
-      player_one.bat_cards << BatCard.where(id: @game.deck.pop(4))
-      player_two.bat_cards << BatCard.where(id: @game.deck.pop(4))
-
-      @game.save!
+      players_created.each do |player|
+        player.bat_cards << BatCard.where(id: @game.deck.pop(4))
+        player.save!
+      end
 
       redirect_to game_path(@game), notice: 'La partie a été créée avec succès !'
     else

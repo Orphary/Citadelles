@@ -2,6 +2,10 @@
 
 <%= form_with(model: @game, url: games_path) do |form| %>
   <div class="field">
+    <%= form.label :player_count, "Nombre de joueurs" %>
+    <%= form.number_field :player_count, min: 2, max: 8, value: 2 %>
+  </div>
+  <div class="actions">
     <%= form.submit "Démarrer la partie", class: "btn btn-primary" %>
   </div>
 <% end %>
