@@ -1,19 +1,55 @@
 <h1>Partie n°<%= @game.id %></h1>
 
+<%# --- Affiche les messages de la session, comme les alertes ou les notices --- %>
+<% if notice %>
+  <p class="notice"><%= notice %></p>
+<% end %>
+<% if alert %>
+  <p class="alert"><%= alert %></p>
+<% end %>
+
+<%# --- Affiche les informations sur la phase de jeu en cours --- %>
 <% if @game.phase == 'character_selection' %>
   <h2>Sélection des personnages</h2>
   <p>En attente que tous les joueurs aient choisi leur personnage...</p>
   <% if @game.players.all?(&:character) %>
     <%= button_to "Lancer le tour de jeu", start_turn_game_path(@game), method: :patch %>
   <% end %>
+
 <% elsif @game.phase == 'play_turn' %>
   <% if @current_player %>
     <h1>C'est le tour de <%= @current_player.name %> (<%= @current_character.name %>)</h1>
 
+    <%# --- Actions disponibles pour le joueur --- %>
     <h3>Actions disponibles :</h3>
     <ul>
       <li><%= button_to "Prendre 2 pièces d'or", take_gold_game_path(@game), method: :patch %></li>
       <li><%= button_to "Piocher 2 cartes de bâtiment", draw_cards_game_path(@game), method: :patch %></li>
+    </ul>
+
+    <br>
+
+    <%# --- Affiche la main du joueur et les options de construction --- %>
+    <h3>Votre main (<%= @current_player.bat_cards.count %> cartes) :</h3>
+    <ul>
+      <% @current_player.bat_cards.each do |bat_card| %>
+        <li>
+          <%= bat_card.name %> (<%= bat_card.cost %> pièces d'or)
+          <% if @current_player.gold >= bat_card.cost %>
+            <%= button_to "Construire", build_card_game_path(@game), params: { bat_card_id: bat_card.id }, method: :patch %>
+          <% else %>
+            <span style="color: grey;">(Pas assez d'or)</span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <%# --- Affiche la cité du joueur --- %>
+    <h3>Votre cité :</h3>
+    <ul>
+      <% @current_player.built_cards.each do |built_card| %>
+        <li><%= built_card.name %></li>
+      <% end %>
     </ul>
 
     <br>
@@ -32,6 +68,7 @@
 
 <hr>
 
+<%# --- Affiche l'état global de la partie --- %>
 <h2>État de la partie</h2>
 <h3>Joueurs :</h3>
 <ul>
