@@ -23,15 +23,20 @@ class GamesController < ApplicationController
 
   def create
     deck = BatCard.pluck(:id).shuffle
-    @game = Game.new(phase: 'character_selection', current_character_order: nil)
-    if @game.save
-      @game.players.create(name: "Joueur 1", gold: 2)
-      @game.players.create(name: "Joueur 2", gold: 2)
+    @game = Game.new(
+      phase: 'character_selection',
+      current_character_order: nil,
+      deck: deck)
 
+    @game.players.create(name: "Joueur 1", gold: 2)
+    @game.players.create(name: "Joueur 2", gold: 2)
+
+    if @game.save
       # Piocher les cartes de départ pour chaque joueur
       player_one.bat_cards << BatCard.where(id: @game.deck.pop(4))
       player_two.bat_cards << BatCard.where(id: @game.deck.pop(4))
-      @game.save
+
+      @game.save!
 
       redirect_to game_path(@game), notice: 'La partie a été créée avec succès !'
     else
