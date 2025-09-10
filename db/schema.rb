@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_09_10_084521) do
+ActiveRecord::Schema[7.1].define(version: 2025_09_10_084832) do
   create_table "bat_cards", force: :cascade do |t|
     t.string "name"
     t.integer "cost"
@@ -33,6 +33,15 @@ ActiveRecord::Schema[7.1].define(version: 2025_09_10_084521) do
     t.string "phase"
   end
 
+  create_table "player_bat_cards", force: :cascade do |t|
+    t.integer "player_id", null: false
+    t.integer "bat_card_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["bat_card_id"], name: "index_player_bat_cards_on_bat_card_id"
+    t.index ["player_id"], name: "index_player_bat_cards_on_player_id"
+  end
+
   create_table "players", force: :cascade do |t|
     t.string "name"
     t.integer "gold"
@@ -42,5 +51,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_09_10_084521) do
     t.index ["game_id"], name: "index_players_on_game_id"
   end
 
+  add_foreign_key "player_bat_cards", "bat_cards"
+  add_foreign_key "player_bat_cards", "players"
   add_foreign_key "players", "games"
 end
