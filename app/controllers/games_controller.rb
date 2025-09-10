@@ -22,10 +22,16 @@ class GamesController < ApplicationController
   # app/controllers/games_controller.rb
 
   def create
+    deck = BatCard.pluck(:id).shuffle
     @game = Game.new(phase: 'character_selection', current_character_order: nil)
     if @game.save
       @game.players.create(name: "Joueur 1", gold: 2)
       @game.players.create(name: "Joueur 2", gold: 2)
+
+      # Piocher les cartes de départ pour chaque joueur
+      player_one.bat_cards << BatCard.where(id: @game.deck.pop(4))
+      player_two.bat_cards << BatCard.where(id: @game.deck.pop(4))
+      @game.save
 
       redirect_to game_path(@game), notice: 'La partie a été créée avec succès !'
     else
@@ -76,8 +82,13 @@ class GamesController < ApplicationController
     @game = Game.find(params[:id])
     @current_player = @game.players.find_by(character: Character.find_by(order: @game.current_character_order))
 
-    # Pour l'instant, on ne pioche rien, mais on prépare la logique
-    # Vous devrez créer un deck de cartes plus tard
+    # Le joueur pioche 2 cartes du deck
+    drawn_cards_ids = @game.deck.pop(2)
+    # Stocker les cartes piochées pour la vue
+    session[:drawn_cards] = drawn_cards_ids
+     # Mettre à jour le deck dans la base de données
+    @game.update(deck: @game.deck)
+    redirect_to select_card_to_keep_game_path(@game)
 
     redirect_to game_path(@game), notice: "Vous avez pioché des cartes."
   end

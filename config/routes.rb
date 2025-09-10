@@ -19,6 +19,8 @@ Rails.application.routes.draw do
       patch :take_gold
       patch :draw_cards
       patch :end_turn
+      get :select_card_to_keep
+      patch :keep_card
     end
   end
   root "games#index"
