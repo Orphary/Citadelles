@@ -21,6 +21,7 @@ Rails.application.routes.draw do
       patch :end_turn
       get :select_card_to_keep
       patch :keep_card
+      patch :build_card
     end
   end
   root "games#index"

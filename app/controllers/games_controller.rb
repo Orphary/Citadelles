@@ -94,6 +94,28 @@ class GamesController < ApplicationController
   end
   # app/controllers/games_controller.rb
 
+  def build_card
+    @game = Game.find(params[:id])
+    @current_player = @game.players.find_by(character: Character.find_by(order: @game.current_character_order))
+    bat_card_to_build = BatCard.find(params[:bat_card_id])
+
+    # Vérifier si le joueur a la carte en main et assez d'or
+    if @current_player.bat_cards.include?(bat_card_to_build) && @current_player.gold >= bat_card_to_build.cost
+
+      # Déduire le coût du bâtiment
+      @current_player.update(gold: @current_player.gold - bat_card_to_build.cost)
+
+      # Transférer la carte de la main du joueur vers sa cité
+      @current_player.bat_cards.destroy(bat_card_to_build) # Supprimer de la main
+      @current_player.built_cards << bat_card_to_build    # Ajouter à la cité
+
+      redirect_to game_path(@game), notice: "#{bat_card_to_build.name} a été construit avec succès pour #{bat_card_to_build.cost} pièces d'or."
+    else
+      # Le joueur ne peut pas construire le bâtiment
+      redirect_to game_path(@game), alert: "Vous ne pouvez pas construire ce bâtiment."
+    end
+  end
+
   def end_turn
     @game = Game.find(params[:id])
     next_order = @game.current_character_order + 1
